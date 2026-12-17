@@ -1,12 +1,10 @@
 
-
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FIRGIL AI VIDEO STUDIO</title>
+<title>FIRGIL AI VIDEO STUDIO V3</title>
 
 <style>
 * {
@@ -28,12 +26,17 @@ header {
 
 h1 {
   color: #a78bfa;
-  font-size: 25px;
+  font-size: 26px;
+}
+
+h3 {
+  color: #c4b5fd;
 }
 
 .subtitle {
   color: #9ca3af;
   font-size: 14px;
+  line-height: 1.6;
 }
 
 .panel {
@@ -41,10 +44,7 @@ h1 {
   padding: 20px;
   margin-top: 20px;
   border-radius: 15px;
-}
-
-h3 {
-  color: #c4b5fd;
+  border: 1px solid #293248;
 }
 
 label {
@@ -89,21 +89,40 @@ button:active {
   opacity: 0.8;
 }
 
-#preview {
+.preview-image {
   width: 100%;
-  max-height: 400px;
+  max-height: 420px;
   object-fit: contain;
   margin-top: 15px;
   border-radius: 12px;
+  background: #080c16;
   display: none;
 }
 
-#result {
-  min-height: 180px;
+video {
+  width: 100%;
+  margin-top: 15px;
+  border-radius: 12px;
+  background: #000;
 }
 
-#status {
+.result {
+  min-height: 220px;
+}
+
+.status {
   color: #a78bfa;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.lock-box {
+  padding: 14px;
+  margin-top: 12px;
+  border: 1px solid #8056e8;
+  border-radius: 10px;
+  background: #21183b;
+  color: #ddd6fe;
   line-height: 1.6;
 }
 
@@ -114,6 +133,19 @@ footer {
   font-size: 12px;
 }
 
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
 </style>
 </head>
 
@@ -122,96 +154,250 @@ footer {
 <header>
   <h1>FIRGIL AI VIDEO STUDIO</h1>
   <p class="subtitle">
-    AI PHOTO TO VIDEO GENERATOR
+    AI PHOTO GENERATOR • IDENTITY LOCK • VIDEO STUDIO
   </p>
+  <p class="subtitle">VERSION 3.0</p>
 </header>
 
+<!-- 01. AI PHOTO GENERATOR -->
 <div class="panel">
 
-<h3>01. Upload Foto Model</h3>
+<h3>01. AI PHOTO GENERATOR</h3>
 
-<label>Pilih foto model</label>
-<input type="file" id="photo" accept="image/*">
+<p class="subtitle">
+Upload foto wajah asli sebagai sampel identitas untuk
+menjadi referensi pembuatan foto AI.
+</p>
 
-<img id="preview" alt="Preview foto model">
+<label>Upload Sampel Wajah Asli</label>
+<input
+  type="file"
+  id="facePhoto"
+  accept="image/*"
+>
 
-<h3>02. Custom Prompt</h3>
+<img
+  id="facePreview"
+  class="preview-image"
+  alt="Preview sampel wajah"
+>
 
-<label>Deskripsi gerakan video</label>
-<textarea id="prompt"
-placeholder="Contoh: Elegant model walking slowly, cinematic lighting, natural movement..."></textarea>
+<div class="lock-box">
+  <strong>/slash identity lock</strong><br>
+  Pertahankan identitas wajah dari foto referensi.
+  Jangan mengubah bentuk wajah, mata, hidung, bibir,
+  rahang, proporsi wajah, dan ciri khas asli.
+</div>
 
-<label>Gaya Visual</label>
-<select id="style">
+<label>Deskripsi Foto AI</label>
+<textarea
+  id="photoDescription"
+  placeholder="Contoh: Seorang model memakai kemeja putih, duduk elegan di kafe modern, rambut panjang terurai..."
+></textarea>
+
+<label>Gaya Visual Foto</label>
+<select id="photoStyle">
+  <option value="Ultra realistic photography">
+    Ultra Realistic Photography
+  </option>
+  <option value="Luxury fashion editorial">
+    Luxury Fashion Editorial
+  </option>
+  <option value="Cinematic portrait photography">
+    Cinematic Portrait
+  </option>
+  <option value="Natural daylight photography">
+    Natural Daylight
+  </option>
+  <option value="Romantic cinematic photography">
+    Romantic Cinematic
+  </option>
+  <option value="Professional studio photography">
+    Professional Studio
+  </option>
+  <option value="Hip hop luxury photography">
+    Hip Hop Luxury
+  </option>
+</select>
+
+<label>Rasio Foto</label>
+<select id="photoRatio">
+  <option value="9:16">9:16 Portrait</option>
+  <option value="16:9">16:9 Landscape</option>
+  <option value="1:1">1:1 Square</option>
+  <option value="4:5">4:5 Portrait</option>
+  <option value="3:4">3:4 Portrait</option>
+</select>
+
+<label>Kualitas Foto</label>
+<select id="photoQuality">
+  <option value="Full HD high detail">Full HD</option>
+  <option value="Ultra detailed high resolution">Ultra Detail</option>
+  <option value="Professional photorealistic quality">
+    Professional Realistic
+  </option>
+</select>
+
+<button onclick="generatePhotoPrompt()">
+  GENERATE PROMPT FOTO AI
+</button>
+
+</div>
+
+<!-- 02. HASIL PROMPT FOTO -->
+<div class="panel">
+
+<h3>02. HASIL PROMPT FOTO AI</h3>
+
+<textarea
+  id="photoResult"
+  class="result"
+  readonly
+  placeholder="Hasil prompt foto AI akan muncul di sini..."
+></textarea>
+
+<button onclick="copyPhotoPrompt()">
+  SALIN PROMPT FOTO
+</button>
+
+<button class="secondary" onclick="downloadPhotoPrompt()">
+  DOWNLOAD PROMPT FOTO
+</button>
+
+<p id="photoStatus" class="status"></p>
+
+</div>
+
+<!-- 03. VIDEO PHOTO UPLOAD -->
+<div class="panel">
+
+<h3>03. UPLOAD FOTO VIDEO</h3>
+
+<p class="subtitle">
+Pilih foto yang akan digunakan untuk membuat video
+dengan efek cinematic motion.
+</p>
+
+<label>Pilih Foto</label>
+<input
+  type="file"
+  id="videoPhoto"
+  accept="image/*"
+>
+
+<img
+  id="videoPhotoPreview"
+  class="preview-image"
+  alt="Preview foto video"
+>
+
+<label>Deskripsi Gerakan Video</label>
+<textarea
+  id="videoPrompt"
+  placeholder="Contoh: Slow cinematic zoom, model looking at camera, natural atmosphere..."
+></textarea>
+
+<label>Gaya Video</label>
+<select id="videoStyle">
   <option value="Ultra realistic cinematic">
     Realistic Cinematic
   </option>
   <option value="Luxury fashion commercial">
-    Luxury Fashion Commercial
+    Luxury Fashion
   </option>
   <option value="Romantic cinematic film">
-    Romantic Cinematic Film
+    Romantic Cinematic
   </option>
   <option value="Professional music video">
-    Professional Music Video
+    Music Video
   </option>
   <option value="Natural daylight photography">
-    Natural Daylight Photography
+    Natural Daylight
   </option>
 </select>
 
-<label>Durasi video</label>
+<label>Durasi Video</label>
 <select id="duration">
-  <option value="5 detik">5 detik</option>
-  <option value="10 detik">10 detik</option>
+  <option value="5">5 detik</option>
+  <option value="10">10 detik</option>
+  <option value="15">15 detik</option>
+  <option value="30">30 detik</option>
+  <option value="60">60 detik</option>
 </select>
 
-<label>Rasio video</label>
-<select id="ratio">
-  <option value="9:16 Portrait">9:16 Portrait</option>
-  <option value="16:9 Landscape">16:9 Landscape</option>
-  <option value="1:1 Square">1:1 Square</option>
+<label>Rasio Video</label>
+<select id="videoRatio">
+  <option value="9:16">9:16 Portrait</option>
+  <option value="16:9">16:9 Landscape</option>
+  <option value="1:1">1:1 Square</option>
+  <option value="4:5">4:5 Portrait</option>
+  <option value="3:4">3:4 Portrait</option>
+  <option value="4:3">4:3 Landscape</option>
 </select>
 
-<button onclick="makePrompt()">
-  GENERATE PROMPT AI
+<button onclick="generateVideoPrompt()">
+  GENERATE PROMPT VIDEO
 </button>
 
 </div>
 
+<!-- 04. HASIL PROMPT VIDEO -->
 <div class="panel">
 
-<h3>03. Hasil Prompt AI</h3>
+<h3>04. HASIL PROMPT VIDEO</h3>
 
-<textarea id="result" readonly
-placeholder="Hasil prompt akan muncul di sini..."></textarea>
+<textarea
+  id="videoResult"
+  class="result"
+  readonly
+  placeholder="Hasil prompt video akan muncul di sini..."
+></textarea>
 
-<button onclick="copyPrompt()">
-  SALIN PROMPT
+<button onclick="copyVideoPrompt()">
+  SALIN PROMPT VIDEO
 </button>
 
-<button class="secondary" onclick="downloadPrompt()">
-  DOWNLOAD PROMPT
+<button class="secondary" onclick="downloadVideoPrompt()">
+  DOWNLOAD PROMPT VIDEO
 </button>
 
-<p id="status" class="subtitle"></p>
+<p id="promptStatus" class="status"></p>
 
 </div>
 
+<!-- 05. GENERATE VIDEO -->
 <div class="panel">
 
-<h3>04. Generate Video</h3>
+<h3>05. GENERATE VIDEO</h3>
 
 <p class="subtitle">
-Foto dan prompt akan digunakan sebagai persiapan
-pembuatan video AI.
+Membuat video WebM dari foto dengan efek zoom dan gerakan kamera.
+Fitur ini belum menghasilkan gerakan tubuh atau wajah AI.
 </p>
 
 <button onclick="generateVideo()">
   GENERATE VIDEO
 </button>
 
-<p id="videoStatus" class="subtitle"></p>
+<p id="videoStatus" class="status"></p>
+
+<h3>06. PREVIEW HASIL VIDEO</h3>
+
+<video
+  id="videoPreview"
+  controls
+  playsinline
+  style="display:none;"
+></video>
+
+<button
+  id="downloadVideoButton"
+  class="secondary"
+  onclick="downloadVideo()"
+  style="display:none;"
+>
+  DOWNLOAD VIDEO
+</button>
 
 </div>
 
@@ -221,49 +407,207 @@ FIRGIL AI VIDEO STUDIO © 2026
 
 <script>
 
-// PREVIEW FOTO
-document.getElementById("photo").onchange = function(e) {
+// GLOBAL VARIABLES
+let facePreviewURL = null;
+let videoPhotoURL = null;
+let generatedVideoURL = null;
+let generatedVideoBlob = null;
+let activeRecorder = null;
+
+
+// PREVIEW FOTO WAJAH
+document.getElementById("facePhoto").onchange = function(e) {
 
   const file = e.target.files[0];
 
   if (!file) return;
 
   if (!file.type.startsWith("image/")) {
-    alert("Silakan pilih file gambar.");
+    alert("Pilih file gambar yang valid.");
     return;
   }
 
-  const preview = document.getElementById("preview");
+  const preview = document.getElementById("facePreview");
 
-  preview.src = URL.createObjectURL(file);
+  if (facePreviewURL) {
+    URL.revokeObjectURL(facePreviewURL);
+  }
+
+  facePreviewURL = URL.createObjectURL(file);
+
+  preview.src = facePreviewURL;
   preview.style.display = "block";
+
+  document.getElementById("photoStatus").textContent =
+    "Foto sampel wajah berhasil dimuat.";
 };
 
 
-// GENERATE PROMPT
-function makePrompt() {
+// PREVIEW FOTO VIDEO
+document.getElementById("videoPhoto").onchange = function(e) {
 
-  const photo = document.getElementById("photo").files[0];
-  const description = document.getElementById("prompt").value.trim();
-  const style = document.getElementById("style").value;
-  const duration = document.getElementById("duration").value;
-  const ratio = document.getElementById("ratio").value;
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Pilih file gambar yang valid.");
+    return;
+  }
+
+  const preview = document.getElementById("videoPhotoPreview");
+
+  if (videoPhotoURL) {
+    URL.revokeObjectURL(videoPhotoURL);
+  }
+
+  videoPhotoURL = URL.createObjectURL(file);
+
+  preview.src = videoPhotoURL;
+  preview.style.display = "block";
+
+  resetVideo();
+
+  document.getElementById("videoStatus").textContent =
+    "Foto video berhasil dimuat.";
+};
+
+
+// RESET VIDEO LAMA
+function resetVideo() {
+
+  const video = document.getElementById("videoPreview");
+
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  video.style.display = "none";
+
+  document.getElementById("downloadVideoButton").style.display =
+    "none";
+
+  if (generatedVideoURL) {
+    URL.revokeObjectURL(generatedVideoURL);
+    generatedVideoURL = null;
+  }
+
+  generatedVideoBlob = null;
+}
+
+
+// GENERATE PROMPT FOTO AI
+function generatePhotoPrompt() {
+
+  const photo = document.getElementById("facePhoto").files[0];
+
+  const description =
+    document.getElementById("photoDescription").value.trim();
+
+  const style =
+    document.getElementById("photoStyle").value;
+
+  const ratio =
+    document.getElementById("photoRatio").value;
+
+  const quality =
+    document.getElementById("photoQuality").value;
 
   if (!photo) {
-    alert("Silakan upload foto terlebih dahulu.");
+    alert("Upload foto sampel wajah terlebih dahulu.");
     return;
   }
 
   if (!description) {
-    alert("Silakan isi deskripsi gerakan video.");
+    alert("Isi deskripsi foto AI terlebih dahulu.");
+    return;
+  }
+
+  const finalPrompt = `
+FIRGIL AI PHOTO GENERATOR
+
+COMMAND:
+/slash identity lock
+
+REFERENCE IMAGE:
+Use the uploaded original face photo as the primary
+identity reference.
+
+IDENTITY PRESERVATION:
+Preserve the exact recognizable identity of the person
+in the reference image.
+
+Keep the original facial identity, facial proportions,
+eye shape, nose, lips, jawline, cheeks and distinctive
+facial characteristics consistent with the reference.
+
+Do not replace the person's face with another person.
+Do not unnecessarily beautify, reshape or alter the face.
+Maintain realistic natural skin texture and details.
+
+PHOTO DESCRIPTION:
+${description}
+
+VISUAL STYLE:
+${style}
+
+IMAGE RATIO:
+${ratio}
+
+IMAGE QUALITY:
+${quality}
+
+REALISM:
+Photorealistic image, realistic lighting, natural shadows,
+detailed skin texture, realistic anatomy and proportions.
+
+IMPORTANT:
+Change the requested clothing, pose, background and
+environment while keeping the original face identity
+as consistent as possible.
+
+Avoid face distortion, asymmetrical eyes, unnatural
+facial proportions, artificial skin and duplicate features.
+`;
+
+  document.getElementById("photoResult").value = finalPrompt;
+
+  document.getElementById("photoStatus").textContent =
+    "Prompt AI Photo berhasil dibuat. Salin prompt dan gunakan bersama foto referensi pada model AI gambar.";
+}
+
+
+// GENERATE PROMPT VIDEO
+function generateVideoPrompt() {
+
+  const photo = document.getElementById("videoPhoto").files[0];
+
+  const description =
+    document.getElementById("videoPrompt").value.trim();
+
+  const style =
+    document.getElementById("videoStyle").value;
+
+  const duration =
+    document.getElementById("duration").value;
+
+  const ratio =
+    document.getElementById("videoRatio").value;
+
+  if (!photo) {
+    alert("Upload foto video terlebih dahulu.");
+    return;
+  }
+
+  if (!description) {
+    alert("Isi deskripsi gerakan video terlebih dahulu.");
     return;
   }
 
   const finalPrompt = `
 FIRGIL AI VIDEO STUDIO
 
-Create a high-quality AI video using the uploaded photo
-as the primary visual reference.
+Create a high-quality cinematic video using
+the uploaded photo as the primary visual reference.
 
 VISUAL STYLE:
 ${style}
@@ -272,17 +616,19 @@ VIDEO DESCRIPTION:
 ${description}
 
 DURATION:
-${duration}
+${duration} seconds
 
 VIDEO RATIO:
 ${ratio}
 
 IDENTITY PRESERVATION:
-Preserve the original face and identity.
-Maintain natural facial proportions and realistic skin texture.
+/slash identity lock
+
+Preserve the original recognizable face and identity.
+Maintain natural facial proportions and skin texture.
 
 MOTION:
-Smooth, realistic and natural movements.
+Smooth, realistic and natural movement.
 Avoid distorted body proportions and unnatural motion.
 
 LIGHTING:
@@ -293,145 +639,150 @@ QUALITY:
 High resolution, professional cinematic quality.
 `;
 
-  document.getElementById("result").value = finalPrompt;
+  document.getElementById("videoResult").value = finalPrompt;
 
-  document.getElementById("status").textContent =
-    "Prompt berhasil dibuat.";
-
+  document.getElementById("promptStatus").textContent =
+    "Prompt video berhasil dibuat.";
 }
 
 
-// COPY PROMPT
-function copyPrompt() {
+// COPY TEXT
+async function copyText(elementId, statusId) {
 
-  const result = document.getElementById("result");
+  const text = document.getElementById(elementId).value;
 
-  if (!result.value.trim()) {
-    alert("Generate prompt terlebih dahulu.");
+  if (!text.trim()) {
+    alert("Buat prompt terlebih dahulu.");
     return;
   }
-
-  if (navigator.clipboard && window.isSecureContext) {
-
-    navigator.clipboard.writeText(result.value)
-      .then(() => {
-        document.getElementById("status").textContent =
-          "Prompt berhasil disalin.";
-      })
-      .catch(() => {
-        fallbackCopy(result);
-      });
-
-  } else {
-    fallbackCopy(result);
-  }
-
-}
-
-
-// SALIN ALTERNATIF
-function fallbackCopy(element) {
-
-  element.focus();
-  element.select();
 
   try {
-    const success = document.execCommand("copy");
 
-    document.getElementById("status").textContent =
-      success ? "Prompt berhasil disalin." :
-      "Silakan salin teks secara manual.";
+    await navigator.clipboard.writeText(text);
+
+    document.getElementById(statusId).textContent =
+      "Prompt berhasil disalin.";
 
   } catch (error) {
-    document.getElementById("status").textContent =
-      "Silakan salin teks secara manual.";
-  }
 
+    const element = document.getElementById(elementId);
+
+    element.focus();
+    element.select();
+
+    const success = document.execCommand("copy");
+
+    document.getElementById(statusId).textContent =
+      success ? "Prompt berhasil disalin." :
+      "Silakan salin prompt secara manual.";
+
+  }
 }
 
 
-// DOWNLOAD PROMPT
-function downloadPrompt() {
+function copyPhotoPrompt() {
+  copyText("photoResult", "photoStatus");
+}
 
-  const result = document.getElementById("result").value;
 
-  if (!result.trim()) {
-    alert("Generate prompt terlebih dahulu.");
+function copyVideoPrompt() {
+  copyText("videoResult", "promptStatus");
+}
+
+
+// DOWNLOAD TEXT
+function downloadText(elementId, filename) {
+
+  const content = document.getElementById(elementId).value;
+
+  if (!content.trim()) {
+    alert("Buat prompt terlebih dahulu.");
     return;
   }
 
-  const blob = new Blob([result], {
+  const blob = new Blob([content], {
     type: "text/plain;charset=utf-8"
   });
 
   const url = URL.createObjectURL(blob);
+
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = "FIRGIL_AI_VIDEO_PROMPT.txt";
+  link.download = filename;
 
   document.body.appendChild(link);
   link.click();
   link.remove();
 
   URL.revokeObjectURL(url);
-
-  document.getElementById("status").textContent =
-    "Prompt berhasil didownload.";
-
 }
 
 
+function downloadPhotoPrompt() {
+  downloadText("photoResult", "FIRGIL_AI_PHOTO_PROMPT.txt");
+}
 
-// GENERATE VIDEO - PHOTO MOTION STUDIO
+
+function downloadVideoPrompt() {
+  downloadText("videoResult", "FIRGIL_AI_VIDEO_PROMPT.txt");
+}
+
+
+// GENERATE VIDEO
 async function generateVideo() {
 
-  const photo = document.getElementById("photo").files[0];
-  const prompt = document.getElementById("result").value;
+  const photo = document.getElementById("videoPhoto").files[0];
+
   const status = document.getElementById("videoStatus");
 
   if (!photo) {
-    alert("Silakan upload foto terlebih dahulu.");
-    return;
-  }
-
-  if (!prompt.trim()) {
-    alert("Silakan generate prompt terlebih dahulu.");
+    alert("Upload foto video terlebih dahulu.");
     return;
   }
 
   if (!window.MediaRecorder ||
       !HTMLCanvasElement.prototype.captureStream) {
+
     status.textContent =
       "Browser belum mendukung perekaman video.";
+
     return;
   }
 
-  status.textContent = "Menyiapkan foto dan video...";
+  if (activeRecorder && activeRecorder.state === "recording") {
+    alert("Video sedang diproses. Tunggu sampai selesai.");
+    return;
+  }
+
+  resetVideo();
+
+  status.textContent = "Menyiapkan video...";
 
   const imageURL = URL.createObjectURL(photo);
   const img = new Image();
 
   img.onload = () => {
 
-    const ratio = document.getElementById("ratio").value;
-    const durationValue =
-      document.getElementById("duration").value;
+    const duration = Number(
+      document.getElementById("duration").value
+    );
 
-    const seconds = durationValue.includes("10") ? 10 : 5;
+    const ratio = document.getElementById("videoRatio").value;
 
-    let width = 720;
-    let height = 1280;
+    const dimensions = {
+      "9:16": [720, 1280],
+      "16:9": [1280, 720],
+      "1:1": [1080, 1080],
+      "4:5": [864, 1080],
+      "3:4": [810, 1080],
+      "4:3": [1080, 810]
+    };
 
-    if (ratio.startsWith("16:9")) {
-      width = 1280;
-      height = 720;
-    } else if (ratio.startsWith("1:1")) {
-      width = 1080;
-      height = 1080;
-    }
+    const [width, height] = dimensions[ratio];
 
     const canvas = document.createElement("canvas");
+
     canvas.width = width;
     canvas.height = height;
 
@@ -440,6 +791,7 @@ async function generateVideo() {
     const stream = canvas.captureStream(30);
 
     const mimeTypes = [
+      "video/webm;codecs=vp9",
       "video/webm;codecs=vp8",
       "video/webm"
     ];
@@ -449,9 +801,12 @@ async function generateVideo() {
     );
 
     if (!mimeType) {
+
       status.textContent = "Format video tidak didukung.";
+
       stream.getTracks().forEach(track => track.stop());
       URL.revokeObjectURL(imageURL);
+
       return;
     }
 
@@ -460,18 +815,50 @@ async function generateVideo() {
       videoBitsPerSecond: 5000000
     });
 
+    activeRecorder = recorder;
+
     const chunks = [];
-    let animationFrame;
+
+    let animationFrame = null;
+    let timer = null;
 
     recorder.ondataavailable = event => {
+
       if (event.data.size > 0) {
         chunks.push(event.data);
       }
+
     };
+
+    recorder.onerror = () => {
+
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+      }
+
+      if (timer) {
+        clearTimeout(timer);
+      }
+
+      stream.getTracks().forEach(track => track.stop());
+
+      URL.revokeObjectURL(imageURL);
+
+      activeRecorder = null;
+
+      status.textContent = "Terjadi kesalahan saat membuat video.";
+    };
+
 
     recorder.onstop = () => {
 
-      cancelAnimationFrame(animationFrame);
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+      }
+
+      if (timer) {
+        clearTimeout(timer);
+      }
 
       stream.getTracks().forEach(track => track.stop());
 
@@ -479,36 +866,37 @@ async function generateVideo() {
         type: mimeType
       });
 
-      const videoURL = URL.createObjectURL(videoBlob);
+      generatedVideoBlob = videoBlob;
 
-      const link = document.createElement("a");
-      link.href = videoURL;
-      link.download = "FIRGIL_AI_MOTION_VIDEO.webm";
+      generatedVideoURL = URL.createObjectURL(videoBlob);
 
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const video = document.getElementById("videoPreview");
+
+      video.src = generatedVideoURL;
+      video.style.display = "block";
+
+      document.getElementById("downloadVideoButton").style.display =
+        "block";
 
       status.textContent =
-        "Video berhasil dibuat dan siap diunduh!";
-
-      setTimeout(() => {
-        URL.revokeObjectURL(videoURL);
-      }, 60000);
+        "Video selesai dibuat. Periksa preview sebelum download.";
 
       URL.revokeObjectURL(imageURL);
+
+      activeRecorder = null;
     };
+
 
     const startTime = performance.now();
 
     function animate(now) {
 
       const progress = Math.min(
-        (now - startTime) / (seconds * 1000),
+        (now - startTime) / (duration * 1000),
         1
       );
 
-      const zoom = 1 + progress * 0.18;
+      const zoom = 1 + progress * 0.15;
 
       const imageRatio = img.width / img.height;
       const canvasRatio = width / height;
@@ -517,11 +905,15 @@ async function generateVideo() {
       let drawHeight;
 
       if (imageRatio > canvasRatio) {
+
         drawHeight = height * zoom;
         drawWidth = drawHeight * imageRatio;
+
       } else {
+
         drawWidth = width * zoom;
         drawHeight = drawWidth / imageRatio;
+
       }
 
       const x = (width - drawWidth) / 2;
@@ -541,32 +933,64 @@ async function generateVideo() {
       if (progress < 1) {
         animationFrame = requestAnimationFrame(animate);
       }
+
     }
+
 
     recorder.start();
 
-    status.textContent = "Membuat cinematic motion video...";
+    status.textContent =
+      "Sedang membuat video cinematic motion...";
 
     animationFrame = requestAnimationFrame(animate);
 
-    setTimeout(() => {
+    timer = setTimeout(() => {
+
       if (recorder.state === "recording") {
         recorder.stop();
       }
-    }, seconds * 1000 + 300);
+
+    }, duration * 1000 + 500);
 
   };
 
+
   img.onerror = () => {
+
     status.textContent = "Gagal membaca foto.";
+
     URL.revokeObjectURL(imageURL);
+
   };
 
   img.src = imageURL;
 }
 
 
+// DOWNLOAD VIDEO
+function downloadVideo() {
+
+  if (!generatedVideoBlob || !generatedVideoURL) {
+
+    alert("Buat video terlebih dahulu.");
+
+    return;
+  }
+
+  const link = document.createElement("a");
+
+  link.href = generatedVideoURL;
+  link.download = "FIRGIL_AI_VIDEO.webm";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  document.getElementById("videoStatus").textContent =
+    "Video berhasil didownload.";
+}
+
 </script>
 
 </body>
-</html> 
+</html>
